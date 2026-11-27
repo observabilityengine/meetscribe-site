@@ -3,13 +3,21 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Download MeetScribe — free trial</title>
-<meta name="description" content="Download MeetScribe free — your first 5 meetings are free. Runs offline on your own computer.">
+<title>Download MeetScribe — free trial for bookkeepers</title>
+<meta name="description" content="Download MeetScribe free — your first 5 client meetings are free. Runs offline on your own computer, so your clients' information never leaves your machine.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="stylesheet" href="styles.css">
+<style>
+  .gate-form { max-width: 30rem; margin: 1.5rem auto 0; text-align: left; }
+  .gate-form label { display: block; font-weight: 600; margin: 0.9rem 0 0.3rem; }
+  .gate-form .optional { font-weight: 400; opacity: 0.75; }
+  .gate-form input { width: 100%; box-sizing: border-box; padding: 0.7rem 0.8rem; font: inherit; border: 2px solid var(--teal-deep, #14532d); border-radius: 0.5rem; background: #fff; color: #111; }
+  .gate-form .hero-actions { justify-content: flex-start; }
+  .gate-form button[disabled] { opacity: 0.65; }
+</style>
 </head>
 <body>
 
@@ -30,12 +38,28 @@
     <div class="wrap narrow">
       <p class="kicker">Free trial</p>
       <h1>Download MeetScribe — <em>first 5 meetings free.</em></h1>
-      <p class="lead">Download it below, unzip it, and it runs on your own computer, offline. Your first 5 meetings are free — record, transcribe, or import them and see your own action items. When you want the limit off, a license key is $29, one time.</p>
-      <div class="hero-actions">
-        <a class="btn btn-large" id="download-btn" href="meetscribe-1.3.1.zip.b64">Preparing your download…</a>
+      <p class="lead">Your first 5 meetings are free — record a client call, transcribe a recording, or import transcripts you already have, and see your own action items. MeetScribe runs on your own computer, offline, so your clients' information stays on your machine. When you want the limit off, a license key is $29, one time.</p>
+
+      <form id="gate-form" class="gate-form">
+        <label for="gate-email">Your email address</label>
+        <input type="email" id="gate-email" name="email" required autocomplete="email" placeholder="you@yourpractice.com">
+        <label for="gate-name">Your name <span class="optional">(optional)</span></label>
+        <input type="text" id="gate-name" name="name" autocomplete="name" placeholder="Your name">
+        <div class="hero-actions">
+          <button type="submit" class="btn btn-large" id="gate-submit">Show my download</button>
+        </div>
+        <p class="hero-note">Enter your email and the download appears right here. We will also send the occasional plain tip on getting more out of client meetings. No spam, and we never share your address.</p>
+        <p class="hero-note" id="gate-msg" role="status"></p>
+      </form>
+
+      <div id="download-area" hidden>
+        <div class="hero-actions">
+          <a class="btn btn-large" id="download-btn" href="meetscribe-1.3.1.zip.b64">Preparing your download…</a>
+        </div>
+        <p class="hero-note" id="download-note">MeetScribe v1.3.1 — the full app: recording, transcription, import, the commitments register, search and export.</p>
       </div>
-      <p class="hero-note" id="download-note">MeetScribe v1.3.1 — the full app: recording, transcription, import, the commitments register, search and export.</p>
-      <noscript><p class="hero-note">This download needs JavaScript turned on — the page unpacks your file in the browser. Turn it on and reload, and the button will be ready.</p></noscript>
+
+      <noscript><p class="hero-note">This page needs JavaScript turned on for the download form. If yours is off, email <a href="mailto:miravale@muse.ai">miravale@muse.ai</a> and we will send you the file.</p></noscript>
     </div>
   </section>
 
@@ -61,23 +85,75 @@
 
 <script>
 (function () {
+  var form = document.getElementById('gate-form');
+  var msg = document.getElementById('gate-msg');
+  var area = document.getElementById('download-area');
   var btn = document.getElementById('download-btn');
   var note = document.getElementById('download-note');
-  fetch('meetscribe-1.3.1.zip.b64')
-    .then(function (r) { if (!r.ok) { throw new Error('fetch failed'); } return r.text(); })
-    .then(function (text) {
-      var bin = atob(text.replace(/\s+/g, ''));
-      var bytes = new Uint8Array(bin.length);
-      for (var i = 0; i < bin.length; i++) { bytes[i] = bin.charCodeAt(i); }
-      var blob = new Blob([bytes], { type: 'application/zip' });
-      btn.href = URL.createObjectURL(blob);
-      btn.setAttribute('download', 'meetscribe-1.3.1.zip');
-      btn.textContent = 'Download MeetScribe — v1.3.1 (.zip)';
+  var prepared = false;
+
+  function prepareDownload() {
+    if (prepared) { return; }
+    prepared = true;
+    fetch('meetscribe-1.3.1.zip.b64')
+      .then(function (r) { if (!r.ok) { throw new Error('fetch failed'); } return r.text(); })
+      .then(function (text) {
+        var bin = atob(text.replace(/\s+/g, ''));
+        var bytes = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) { bytes[i] = bin.charCodeAt(i); }
+        var blob = new Blob([bytes], { type: 'application/zip' });
+        btn.href = URL.createObjectURL(blob);
+        btn.setAttribute('download', 'meetscribe-1.3.1.zip');
+        btn.textContent = 'Download MeetScribe — v1.3.1 (.zip)';
+      })
+      .catch(function () {
+        btn.textContent = 'Download MeetScribe — v1.3.1 (encoded file)';
+        note.textContent = 'Your browser could not unpack the download automatically, so the button now points at the encoded file instead. Save it and your license key email will explain the rest — or try this page again in a different browser.';
+      });
+  }
+
+  function reveal(text) {
+    form.hidden = true;
+    area.hidden = false;
+    if (text) {
+      var p = document.createElement('p');
+      p.className = 'hero-note';
+      p.textContent = text;
+      area.insertBefore(p, area.firstChild);
+    }
+    prepareDownload();
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var email = document.getElementById('gate-email').value;
+    var name = document.getElementById('gate-name').value;
+    var submit = document.getElementById('gate-submit');
+    submit.disabled = true;
+    submit.textContent = 'One moment…';
+    fetch('https://formsubmit.co/ajax/f601b3233b1d4c54b9bb0954eed753ea', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({
+        email: email,
+        name: name,
+        _subject: 'MeetScribe free trial download',
+        _template: 'table',
+        _captcha: 'false'
+      })
     })
-    .catch(function () {
-      btn.textContent = 'Download MeetScribe — v1.3.1 (encoded file)';
-      note.textContent = 'Your browser could not unpack the download automatically, so the button now points at the encoded file instead. Save it and your license key email will explain the rest — or try this page again in a different browser.';
-    });
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (data && (data.success === 'true' || data.success === true)) {
+          reveal('Thank you — your email is saved, and your download is ready below.');
+        } else {
+          reveal('Your download is ready below. Your email did not save just now — if you would like the tips as well, write to miravale@muse.ai and we will add you by hand.');
+        }
+      })
+      .catch(function () {
+        reveal('Your download is ready below. Your email did not save just now — if you would like the tips as well, write to miravale@muse.ai and we will add you by hand.');
+      });
+  });
 })();
 </script>
 
